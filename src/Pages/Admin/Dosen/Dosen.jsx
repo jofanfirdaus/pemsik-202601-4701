@@ -3,17 +3,19 @@ import { can } from "@/Utils/permissions";
 import { usePagination } from "@/Utils/Hooks/usePagination";
 import Pagination from "@/Pages/Admin/Components/Pagination";
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
+import { DEFAULT_MAX_SKS_DOSEN, sksDosenTerpakai } from "@/Utils/sks";
 import {
   useDosen,
   useCreateDosen,
   useUpdateDosen,
   useDeleteDosen,
 } from "@/Utils/Hooks/useDosen";
+import { useKelas } from "@/Utils/Hooks/useKelas";
+import { useMataKuliah } from "@/Utils/Hooks/useMataKuliah";
 import DosenTable from "./DosenTable";
 import DosenModal from "./DosenModal";
 
-
-const emptyForm = { nidn: "", nama: "", email: "" };
+const emptyForm = { nidn: "", nama: "", email: "", maxSks: DEFAULT_MAX_SKS_DOSEN };
 
 const Dosen = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,6 +26,8 @@ const Dosen = () => {
 
   const { data = [], isLoading, isError } = useDosen();
   const pagination = usePagination(data);
+  const { data: kelas = [] } = useKelas();
+  const { data: mataKuliah = [] } = useMataKuliah();
   const createDosen = useCreateDosen();
   const updateDosen = useUpdateDosen();
   const deleteDosen = useDeleteDosen();
@@ -39,7 +43,12 @@ const Dosen = () => {
 
   const openEdit = (item) => {
     setEditId(item.id);
-    setForm({ nidn: item.nidn, nama: item.nama, email: item.email });
+    setForm({
+      nidn: item.nidn,
+      nama: item.nama,
+      email: item.email,
+      maxSks: item.maxSks ?? DEFAULT_MAX_SKS_DOSEN,
+    });
     setIsOpen(true);
   };
 
@@ -53,6 +62,17 @@ const Dosen = () => {
     e.preventDefault();
     if (!canManage) return toastError("Kamu tidak punya izin mengubah data");
 
+    const payload = { ...form, maxSks: Number(form.maxSks) };
+
+    if (editId) {
+      const terpakai = sksDosenTerpakai(kelas, mataKuliah, editId);
+      if (payload.maxSks < terpakai) {
+        return toastError(
+          `Maksimal SKS tidak boleh di bawah SKS yang sudah diampu (${terpakai} SKS).`
+        );
+      }
+    }
+
     const options = {
       onSuccess: () => {
         toastSuccess(editId ? "Data dosen diperbarui" : "Data dosen ditambahkan");
@@ -62,9 +82,9 @@ const Dosen = () => {
     };
 
     if (editId) {
-      updateDosen.mutate({ id: editId, data: form }, options);
+      updateDosen.mutate({ id: editId, data: payload }, options);
     } else {
-      createDosen.mutate(form, options);
+      createDosen.mutate(payload, options);
     }
   };
 
@@ -97,16 +117,18 @@ const Dosen = () => {
       ) : isError ? (
         <p className="text-red-600">Gagal mengambil data dosen.</p>
       ) : (
-      <>
-        <DosenTable
-        data={pagination.pageData}
-        onEdit={openEdit}
-        onDelete={handleDelete}
-        canManage={canManage}
-      />
-      <Pagination {...pagination} />
-      </>
-  )}
+        <>
+          <DosenTable
+            data={pagination.pageData}
+            kelas={kelas}
+            mataKuliah={mataKuliah}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+            canManage={canManage}
+          />
+          <Pagination {...pagination} />
+        </>
+      )}
 
       <DosenModal
         isOpen={isOpen}

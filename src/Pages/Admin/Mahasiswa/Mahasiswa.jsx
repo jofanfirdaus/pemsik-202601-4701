@@ -10,14 +10,17 @@ import { confirmDelete, confirmUpdate } from "@/Utils/Helpers/SwalHelpers";
 import { toastSuccess, toastError } from "@/Utils/Helpers/ToastHelpers";
 import { can } from "@/Utils/permissions";
 import { usePagination } from "@/Utils/Hooks/usePagination";
+import { DEFAULT_MAX_SKS_MAHASISWA, sksMahasiswaTerambil } from "@/Utils/sks";
 import {
   useMahasiswa,
   useCreateMahasiswa,
   useUpdateMahasiswa,
   useDeleteMahasiswa,
 } from "@/Utils/Hooks/useMahasiswa";
+import { useKelas } from "@/Utils/Hooks/useKelas";
+import { useMataKuliah } from "@/Utils/Hooks/useMataKuliah";
 
-const emptyForm = { nim: "", nama: "" };
+const emptyForm = { nim: "", nama: "", maxSks: DEFAULT_MAX_SKS_MAHASISWA };
 
 const Mahasiswa = () => {
   const navigate = useNavigate();
@@ -29,6 +32,8 @@ const Mahasiswa = () => {
 
   const { data: mahasiswa = [], isLoading, isError } = useMahasiswa();
   const pagination = usePagination(mahasiswa);
+  const { data: kelas = [] } = useKelas();
+  const { data: mataKuliah = [] } = useMataKuliah();
   const createMhs = useCreateMahasiswa();
   const updateMhs = useUpdateMahasiswa();
   const deleteMhs = useDeleteMahasiswa();
@@ -51,7 +56,11 @@ const Mahasiswa = () => {
   };
 
   const handleEdit = (mhs) => {
-    setForm({ nim: mhs.nim, nama: mhs.nama });
+    setForm({
+      nim: mhs.nim,
+      nama: mhs.nama,
+      maxSks: mhs.maxSks ?? DEFAULT_MAX_SKS_MAHASISWA,
+    });
     setEditId(mhs.id);
     setIsModalOpen(true);
   };
@@ -65,10 +74,19 @@ const Mahasiswa = () => {
     const exists = mahasiswa.find((m) => m.nim === form.nim && m.id !== editId);
     if (exists) return toastError("NIM sudah terdaftar!");
 
+    const payload = { ...form, maxSks: Number(form.maxSks) };
+
     if (editId) {
+      const terambil = sksMahasiswaTerambil(kelas, mataKuliah, editId);
+      if (payload.maxSks < terambil) {
+        return toastError(
+          `Maksimal SKS tidak boleh di bawah SKS yang sudah diambil (${terambil} SKS).`
+        );
+      }
+
       confirmUpdate(() => {
         updateMhs.mutate(
-          { id: editId, data: form },
+          { id: editId, data: payload },
           {
             onSuccess: () => {
               toastSuccess("Data berhasil diperbarui");
@@ -79,7 +97,7 @@ const Mahasiswa = () => {
         );
       });
     } else {
-      createMhs.mutate(form, {
+      createMhs.mutate(payload, {
         onSuccess: () => {
           toastSuccess("Data berhasil ditambahkan");
           closeModal();
@@ -121,6 +139,8 @@ const Mahasiswa = () => {
           <>
             <MahasiswaTable
               data={pagination.pageData}
+              kelas={kelas}
+              mataKuliah={mataKuliah}
               onEdit={handleEdit}
               onDelete={handleDelete}
               onDetail={(nim) => navigate(`/admin/mahasiswa/${nim}`)}

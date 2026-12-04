@@ -11,10 +11,9 @@ export const useDeleteMahasiswa = useDelete;
 
 export const useMahasiswaDetail = (nim) =>
   useQuery({
-    queryKey: ["mahasiswa", "detail", nim],
-    queryFn: async () => {
-      const res = await api.get("/mahasiswa", { params: { nim } });
-      return res.data[0] ?? null;
-    },
+    queryKey: ["mahasiswa"],
+    queryFn: async () => (await api.get("/mahasiswa")).data,
+    select: (list) =>
+      list.find((m) => String(m.nim) === String(nim)) ?? null,
     enabled: !!nim,
   });

@@ -1,4 +1,7 @@
-const DosenTable = ({ data, onEdit, onDelete, canManage }) => {
+import SksProgress from "@/Pages/Admin/Components/SksProgress";
+import { maxSksDosen, sksDosenTerpakai } from "@/Utils/sks";
+
+const DosenTable = ({ data, kelas = [], mataKuliah = [], onEdit, onDelete, canManage }) => {
   return (
     <table className="w-full text-left">
       <thead>
@@ -6,13 +9,17 @@ const DosenTable = ({ data, onEdit, onDelete, canManage }) => {
           <th className="px-4 py-3">NIDN</th>
           <th className="px-4 py-3">Nama</th>
           <th className="px-4 py-3">Email</th>
+          <th className="px-4 py-3">SKS Diampu</th>
           {canManage && <th className="px-4 py-3 text-center">Aksi</th>}
         </tr>
       </thead>
       <tbody>
         {data.length === 0 ? (
           <tr>
-            <td colSpan={canManage ? 4 : 3} className="px-4 py-6 text-center text-gray-500">
+            <td
+              colSpan={canManage ? 5 : 4}
+              className="px-4 py-6 text-center text-gray-500"
+            >
               Belum ada data dosen
             </td>
           </tr>
@@ -22,6 +29,12 @@ const DosenTable = ({ data, onEdit, onDelete, canManage }) => {
               <td className="px-4 py-3">{d.nidn}</td>
               <td className="px-4 py-3">{d.nama}</td>
               <td className="px-4 py-3">{d.email}</td>
+              <td className="px-4 py-3">
+                <SksProgress
+                  used={sksDosenTerpakai(kelas, mataKuliah, d.id)}
+                  max={maxSksDosen(d)}
+                />
+              </td>
               {canManage && (
                 <td className="px-4 py-3">
                   <div className="flex justify-center gap-2">

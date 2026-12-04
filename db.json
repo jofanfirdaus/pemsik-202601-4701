@@ -4,6 +4,7 @@
       "nidn": "11112233",
       "nama": "Irghy Achamd",
       "email": "Irghy@dosen.dinus.ac.id",
+      "maxSks": 6,
       "id": "H8d25CYyruo"
     },
     {
@@ -154,9 +155,10 @@
   ],
   "mahasiswa": [
     {
-      "id": "1",
       "nim": "20211001",
-      "nama": "Budi Santoso"
+      "nama": "Budi Santoso",
+      "maxSks": 3,
+      "id": "1"
     },
     {
       "id": "2",
@@ -342,6 +344,20 @@
       "hari": "Sabtu",
       "ruang": "H.4.3",
       "id": "BFpBK9ybnF8"
+    },
+    {
+      "kode": "003",
+      "nama": "PSS",
+      "mataKuliahId": "t8xy3nQG3BM",
+      "dosenId": "H8d25CYyruo",
+      "hari": "Selasa",
+      "ruang": "H.3.4",
+      "mahasiswaIds": [
+        "1",
+        "2",
+        "3"
+      ],
+      "id": "6R_ujBDNAS4"
     }
   ],
   "users": [
