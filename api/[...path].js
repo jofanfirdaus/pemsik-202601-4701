@@ -44,6 +44,7 @@ export default function handler(req, res) {
       let result = list;
       url.searchParams.forEach((value, key) => {
         if (key.startsWith("_")) return;
+        if (key === "path" || key === "...path") return; // parameter bawaan Vercel
         result = result.filter((item) => String(item[key]) === value);
       });
       return res.status(200).json(result);
