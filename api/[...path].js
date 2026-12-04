@@ -1,13 +1,10 @@
-import path from "path";
-import fs from "fs";
+import dbData from "../db.json" with { type: "json" };
 
 const load = () => {
-  const raw = fs.readFileSync(path.join(process.cwd(), "db.json"), "utf-8");
-  const { $schema, ...data } = JSON.parse(raw);
+  const { $schema, ...data } = JSON.parse(JSON.stringify(dbData));
   return data;
 };
 
-// disimpan di memori selama instance function masih hidup
 let db = load();
 
 const newId = () => Math.random().toString(36).slice(2, 13);
